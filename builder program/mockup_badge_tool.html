@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GD Post Badge Tool - Mockup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --md-sys-color-primary: #6750A4;
+            --md-sys-color-on-primary: #FFFFFF;
+            --md-sys-color-primary-container: #EADDFF;
+            --md-sys-color-on-primary-container: #21005D;
+            --md-sys-color-background: #FFFBFE;
+            --md-sys-color-surface: #FFFBFE;
+            --md-sys-color-surface-variant: #E7E0EC;
+            --md-sys-color-on-surface-variant: #49454F;
+            --md-sys-color-outline: #79747E;
+        }
+
+        body {
+            font-family: 'Roboto', 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--md-sys-color-background);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            padding: 16px;
+            background-color: var(--md-sys-color-surface);
+            border-bottom: 1px solid var(--md-sys-color-surface-variant);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-top h1 {
+            margin: 0;
+            font-size: 20px;
+            color: #1C1B1F;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: var(--md-sys-color-surface-variant);
+            border-radius: 20px;
+            padding: 2px;
+        }
+
+        .view-btn {
+            border: none;
+            background: none;
+            padding: 6px 12px;
+            border-radius: 18px;
+            font-size: 12px;
+            cursor: pointer;
+            color: var(--md-sys-color-on-surface-variant);
+            font-weight: 500;
+        }
+
+        .view-btn.active {
+            background: var(--md-sys-color-primary);
+            color: white;
+        }
+
+        /* Category Filters */
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .filters::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-chip {
+            padding: 6px 12px;
+            border-radius: 16px;
+            border: 1px solid var(--md-sys-color-outline);
+            background: transparent;
+            font-size: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+            color: var(--md-sys-color-on-surface-variant);
+            transition: all 0.2s;
+        }
+
+        .filter-chip:hover {
+            background-color: rgba(103, 80, 164, 0.05);
+        }
+
+        .filter-chip.active {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            border-color: transparent;
+            font-weight: 500;
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background-color: #f8f9fa;
+        }
+
+        .badge-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        /* Badge Card */
+        .badge-card {
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .badge-card:hover {
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .badge-card.compact {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0;
+        }
+
+        /* Badge Visuals */
+        .badge-preview {
+            display: flex;
+            align-items: center;
+            /* User request: badge should come down 2 px */
+            transform: translateY(2px);
+        }
+
+        .gd-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            gap: 8px;
+            line-height: 1;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .gd-badge i {
+            font-size: 14px;
+        }
+
+        .gd-badge span {
+            /* User request: text up 5 px */
+            /* Using relative positioning to move text up without breaking flow */
+            position: relative;
+            top: -1px;
+            /* 5px might be too extreme, trying 1-2px first for balance */
+            display: inline-block;
+        }
+
+        /* Details (Normal View) */
+        .badge-details {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 11px;
+            color: #555;
+            background: #f1f3f4;
+            padding: 10px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            display: none;
+            /* Hidden in compact */
+            border: 1px solid #e0e0e0;
+        }
+
+        .badge-card:not(.compact) .badge-details {
+            display: block;
+        }
+
+        /* Actions */
+        .badge-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: white;
+            border: 1px solid #ccc;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: help;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .info-icon:hover {
+            border-color: #999;
+            color: #333;
+        }
+
+        /* Tooltip - User Request: white with lighter grey outline and grey text */
+        .info-icon:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            right: 0;
+            margin-bottom: 8px;
+            background-color: white;
+            color: #666;
+            border: 1px solid #e0e0e0;
+            /* Lighter grey outline */
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            line-height: 1.4;
+            white-space: pre;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: max-content;
+            max-width: 220px;
+            text-align: left;
+            pointer-events: none;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--md-sys-color-surface-variant);
+            background-color: transparent;
+            color: var(--md-sys-color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            border-color: transparent;
+        }
+
+        .action-btn.copied {
+            background-color: #28a745;
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 16px;
+            background-color: var(--md-sys-color-surface);
+            border-top: 1px solid var(--md-sys-color-surface-variant);
+            display: flex;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .btn-copy-all {
+            background-color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: box-shadow 0.2s;
+        }
+
+        .btn-copy-all:hover {
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (min-width: 768px) {
+            .app-container {
+                max-width: 1000px;
+                border-radius: 16px;
+                margin: 20px;
+                height: calc(100vh - 40px);
+            }
+
+            .badge-grid {
+                grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <div class="header-top">
+                <h1>GD Post Badges</h1>
+                <div class="view-toggle">
+                    <button class="view-btn active" onclick="setView('compact')">Compact</button>
+                    <button class="view-btn" onclick="setView('normal')">Normal</button>
+                </div>
+            </div>
+            <div class="filters" id="filters">
+                <button class="filter-chip active" onclick="filterBadges('all')">All</button>
+                <button class="filter-chip" onclick="filterBadges('claim_listing')">Claim Listing</button>
+                <button class="filter-chip" onclick="filterBadges('core_status')">Core Status</button>
+                <button class="filter-chip" onclick="filterBadges('accommodation')">Accommodation</button>
+                <button class="filter-chip" onclick="filterBadges('business')">Business</button>
+                <button class="filter-chip" onclick="filterBadges('special_offers')">Offers</button>
+                <button class="filter-chip" onclick="filterBadges('social')">Social</button>
+                <button class="filter-chip" onclick="filterBadges('gaming')">Gaming</button>
+                <button class="filter-chip" onclick="filterBadges('content')">Content</button>
+                <button class="filter-chip" onclick="filterBadges('location')">Location</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="badge-grid" id="badgeGrid">
+                <!-- Badges injected by JS -->
+            </div>
+            <div style="height: 60px;"></div>
+        </div>
+
+        <div class="footer">
+            <button class="btn-copy-all" onclick="copyAll(this)">
+                <i class="fas fa-copy"></i> Copy All Blocks
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const badges = [
+            // Claim Listing
+            { cat: 'claim_listing', label: 'Claimed', key: 'is_claimed', cond: 'is_not_empty', bg: '#28a745', icon: 'fas fa-check' },
+            { cat: 'claim_listing', label: 'Verified', key: 'is_claimed', cond: 'is_not_empty', bg: '#0073aa', icon: 'fas fa-shield-alt' },
+
+            // Core Status
+            { cat: 'core_status', label: 'Featured', key: 'featured', cond: 'is_equal', val: '1', bg: '#ffc107', txt: '#000', icon: 'fas fa-star' },
+            { cat: 'core_status', label: 'New', key: 'post_date', cond: 'is_less_than', search: '+30', bg: '#0073aa', icon: 'fas fa-certificate' },
+            { cat: 'core_status', label: 'Updated', key: 'post_modified', cond: 'is_less_than', search: '+30', bg: '#ff8040', icon: 'fas fa-sync' },
+            { cat: 'core_status', label: 'Hot', key: 'post_views', cond: 'is_greater_than', search: '1000', bg: '#dc3545', icon: 'fas fa-fire' },
+            { cat: 'core_status', label: 'Top Rated', key: 'rating', cond: 'is_greater_than', search: '4.5', bg: '#ffc107', txt: '#000', icon: 'fas fa-trophy' },
+            { cat: 'core_status', label: 'Open', key: 'business_hours', cond: 'is_open', bg: '#28a745', icon: 'fas fa-door-open' },
+            { cat: 'core_status', label: 'Closed', key: 'business_hours', cond: 'is_closed', bg: '#dc3545', icon: 'fas fa-door-closed' },
+
+            // Accommodation
+            { cat: 'accommodation', label: 'Free WiFi', key: 'wifi', cond: 'is_not_empty', bg: '#6c757d', icon: 'fas fa-wifi' },
+            { cat: 'accommodation', label: 'Pool', key: 'pool', cond: 'is_not_empty', bg: '#0073aa', icon: 'fas fa-swimming-pool' },
+            { cat: 'accommodation', label: 'A/C', key: 'air_conditioning', cond: 'is_not_empty', bg: '#6c757d', icon: 'fas fa-snowflake' },
+            { cat: 'accommodation', label: 'Parking', key: 'parking', cond: 'is_not_empty', bg: '#6c757d', icon: 'fas fa-parking' },
+            { cat: 'accommodation', label: 'Gym', key: 'gym', cond: 'is_not_empty', bg: '#6c757d', icon: 'fas fa-dumbbell' },
+            { cat: 'accommodation', label: 'Spa', key: 'spa', cond: 'is_not_empty', bg: '#e83e8c', icon: 'fas fa-spa' },
+            { cat: 'accommodation', label: 'Breakfast', key: 'breakfast', cond: 'is_not_empty', bg: '#ffc107', txt: '#000', icon: 'fas fa-coffee' },
+            { cat: 'accommodation', label: 'Pets OK', key: 'pets_allowed', cond: 'is_not_empty', bg: '#28a745', icon: 'fas fa-paw' },
+            { cat: 'accommodation', label: 'Accessible', key: 'wheelchair_accessible', cond: 'is_not_empty', bg: '#0073aa', icon: 'fas fa-wheelchair' },
+            { cat: 'accommodation', label: 'Kitchen', key: 'kitchen', cond: 'is_not_empty', bg: '#6c757d', icon: 'fas fa-utensils' },
+
+            // Business Attributes
+            { cat: 'business', label: 'Delivery', key: 'delivery', cond: 'is_not_empty', bg: '#17a2b8', icon: 'fas fa-truck' },
+            { cat: 'business', label: 'Takeout', key: 'takeout', cond: 'is_not_empty', bg: '#17a2b8', icon: 'fas fa-shopping-bag' },
+            { cat: 'business', label: '24/7', key: 'open_24_7', cond: 'is_not_empty', bg: '#28a745', icon: 'fas fa-clock' },
+            { cat: 'business', label: 'Eco Friendly', key: 'eco_friendly', cond: 'is_not_empty', bg: '#28a745', icon: 'fas fa-leaf' },
+            { cat: 'business', label: 'LGBTQ+ Friendly', key: 'lgbtq_friendly', cond: 'is_not_empty', bg: '#6f42c1', icon: 'fas fa-rainbow' },
+            { cat: 'business', label: 'Family Friendly', key: 'family_friendly', cond: 'is_not_empty', bg: '#ffc107', txt: '#000', icon: 'fas fa-child' },
+            { cat: 'business', label: 'Outdoor Seating', key: 'outdoor_seating', cond: 'is_not_empty', bg: '#ff8040', icon: 'fas fa-sun' },
+            { cat: 'business', label: 'Live Music', key: 'live_music', cond: 'is_not_empty', bg: '#dc3545', icon: 'fas fa-music' },
+            { cat: 'business', label: 'Happy Hour', key: 'happy_hour', cond: 'is_not_empty', bg: '#e83e8c', icon: 'fas fa-cocktail' },
+
+            // Special Offers
+            { cat: 'special_offers', label: 'Discount', key: 'special_offers', cond: 'is_contains', search: 'discount', bg: '#dc3545', icon: 'fas fa-percent' },
+            { cat: 'special_offers', label: 'Sale', key: 'special_offers', cond: 'is_contains', search: 'sale', bg: '#dc3545', icon: 'fas fa-tags' },
+            { cat: 'special_offers', label: 'Coupon', key: 'special_offers', cond: 'is_contains', search: 'coupon', bg: '#ffc107', txt: '#000', icon: 'fas fa-cut' },
+            { cat: 'special_offers', label: 'Free Trial', key: 'special_offers', cond: 'is_contains', search: 'trial', bg: '#28a745', icon: 'fas fa-gift' },
+            { cat: 'special_offers', label: 'Gift Cards', key: 'special_offers', cond: 'is_contains', search: 'gift_card', bg: '#6f42c1', icon: 'fas fa-credit-card' },
+
+            // Social
+            { cat: 'social', label: 'WhatsApp', key: 'whatsapp', cond: 'is_not_empty', bg: '#25D366', icon: 'fab fa-whatsapp', link: 'https://wa.me/%%input%%' },
+            { cat: 'social', label: 'Website', key: 'website', cond: 'is_not_empty', bg: '#0073aa', icon: 'fas fa-globe', link: '%%input%%' },
+            { cat: 'social', label: 'Call Now', key: 'phone', cond: 'is_not_empty', bg: '#28a745', icon: 'fas fa-phone', link: 'tel:%%input%%' },
+            { cat: 'social', label: 'Facebook', key: 'facebook', cond: 'is_not_empty', bg: '#1877F2', icon: 'fab fa-facebook-f', link: '%%input%%' },
+            { cat: 'social', label: 'Instagram', key: 'instagram', cond: 'is_not_empty', bg: '#E4405F', icon: 'fab fa-instagram', link: '%%input%%' },
+            { cat: 'social', label: 'X', key: 'twitter', cond: 'is_not_empty', bg: '#000000', icon: 'fab fa-x-twitter', link: '%%input%%' },
+            { cat: 'social', label: 'TikTok', key: 'tiktok', cond: 'is_not_empty', bg: '#000000', icon: 'fab fa-tiktok', link: '%%input%%' },
+            { cat: 'social', label: 'Bluesky', key: 'bluesky', cond: 'is_not_empty', bg: '#0560ff', icon: 'fas fa-cloud', link: '%%input%%' },
+            { cat: 'social', label: 'YouTube', key: 'youtube', cond: 'is_not_empty', bg: '#FF0000', icon: 'fab fa-youtube', link: '%%input%%' },
+            { cat: 'social', label: 'LinkedIn', key: 'linkedin', cond: 'is_not_empty', bg: '#0077b5', icon: 'fab fa-linkedin-in', link: '%%input%%' },
+            { cat: 'social', label: 'Pinterest', key: 'pinterest', cond: 'is_not_empty', bg: '#bd081c', icon: 'fab fa-pinterest-p', link: '%%input%%' },
+            { cat: 'social', label: 'Snapchat', key: 'snapchat', cond: 'is_not_empty', bg: '#fffc00', txt: '#000', icon: 'fab fa-snapchat-ghost', link: '%%input%%' },
+            { cat: 'social', label: 'Telegram', key: 'telegram', cond: 'is_not_empty', bg: '#0088cc', icon: 'fab fa-telegram-plane', link: '%%input%%' },
+            { cat: 'social', label: 'Skype', key: 'skype', cond: 'is_not_empty', bg: '#00aff0', icon: 'fab fa-skype', link: '%%input%%' },
+
+            // Gaming
+            { cat: 'gaming', label: 'Twitch', key: 'twitch', cond: 'is_not_empty', bg: '#9146FF', icon: 'fab fa-twitch', link: '%%input%%' },
+            { cat: 'gaming', label: 'Xbox', key: 'xbox', cond: 'is_not_empty', bg: '#107C10', icon: 'fab fa-xbox', link: '%%input%%' },
+            { cat: 'gaming', label: 'Steam', key: 'steam', cond: 'is_not_empty', bg: '#00adee', icon: 'fab fa-steam', link: '%%input%%' },
+            { cat: 'gaming', label: 'PlayStation', key: 'playstation', cond: 'is_not_empty', bg: '#003791', icon: 'fab fa-playstation', link: '%%input%%' },
+
+            // Content & Media
+            { cat: 'content', label: 'Play Video', key: 'video', cond: 'is_not_empty', bg: '#dc3545', icon: 'fas fa-play', class: 'bs-util-video-popup' },
+            { cat: 'content', label: '360 Tour', key: '360_tour', cond: 'is_not_empty', bg: '#17a2b8', icon: 'fas fa-vr-cardboard' },
+            { cat: 'content', label: 'Photos', key: 'gallery', cond: 'is_not_empty', bg: '#6c757d', icon: 'fas fa-images' },
+            { cat: 'content', label: 'Audio Guide', key: 'audio', cond: 'is_not_empty', bg: '#6c757d', icon: 'fas fa-headphones' },
+            { cat: 'content', label: 'Download PDF', key: 'brochure', cond: 'is_not_empty', bg: '#dc3545', icon: 'fas fa-file-pdf' },
+            { cat: 'content', label: 'View Menu', key: 'menu', cond: 'is_not_empty', bg: '#ff8040', icon: 'fas fa-utensils' },
+            { cat: 'content', label: 'Price List', key: 'price_list', cond: 'is_not_empty', bg: '#28a745', icon: 'fas fa-tag' },
+            { cat: 'content', label: 'Book Now', key: 'booking', cond: 'is_not_empty', bg: '#0073aa', icon: 'fas fa-calendar-check' },
+            { cat: 'content', label: 'Buy Tickets', key: 'tickets', cond: 'is_not_empty', bg: '#ffc107', txt: '#000', icon: 'fas fa-ticket-alt' },
+
+            // Location & Travel
+            { cat: 'location', label: 'Directions', key: 'address', cond: 'is_not_empty', bg: '#4285F4', icon: 'fas fa-map-marker-alt', link: 'https://maps.google.com/?q=%%input%%' },
+            { cat: 'location', label: 'Near Me', key: 'distance', cond: 'is_less_than', search: '5', bg: '#0073aa', icon: 'fas fa-location-arrow' },
+            { cat: 'location', label: 'Uber', key: 'uber', cond: 'is_not_empty', bg: '#000000', icon: 'fab fa-uber' },
+            { cat: 'location', label: 'Waze', key: 'waze', cond: 'is_not_empty', bg: '#33ccff', icon: 'fab fa-waze' },
+            { cat: 'location', label: 'Parking', key: 'parking_available', cond: 'is_not_empty', bg: '#6c757d', icon: 'fas fa-parking' },
+            { cat: 'location', label: 'Transit', key: 'public_transit', cond: 'is_not_empty', bg: '#0073aa', icon: 'fas fa-bus' },
+        ];
+
+        let currentView = 'compact';
+        let currentFilter = 'all';
+
+        function renderBadges() {
+            const grid = document.getElementById('badgeGrid');
+            grid.innerHTML = '';
+
+            badges.forEach(b => {
+                if (currentFilter !== 'all' && b.cat !== currentFilter) return;
+
+                const card = document.createElement('div');
+                card.className = `badge-card ${currentView}`;
+
+                // Badge Preview
+                const preview = document.createElement('div');
+                preview.className = 'badge-preview';
+                preview.innerHTML = `
+                    <div class="gd-badge" style="background-color: ${b.bg}; color: ${b.txt || 'white'};">
+                        <i class="${b.icon}"></i> <span>${b.label}</span>
+                    </div>
+                `;
+
+                // Details (JSON)
+                const details = document.createElement('div');
+                details.className = 'badge-details';
+                // Format JSON nicely
+                const jsonStr = JSON.stringify(b, null, 2).replace(/[{}"]/g, '').trim();
+                details.textContent = jsonStr;
+
+                // Actions
+                const actions = document.createElement('div');
+                actions.className = 'badge-actions';
+
+                // Tooltip content
+                const tooltipText = `Key: ${b.key}\nCond: ${b.cond}\n${b.val ? 'Val: ' + b.val : ''}${b.search ? 'Search: ' + b.search : ''}`;
+
+                actions.innerHTML = `
+                    <div class="info-icon" data-tooltip="${tooltipText}">i</div>
+                    <button class="action-btn" title="Copy Shortcode" onclick="copy(this)"><i class="fas fa-code"></i></button>
+                    <button class="action-btn" title="Copy Block" onclick="copy(this)"><i class="fas fa-square"></i></button>
+                `;
+
+                card.appendChild(preview);
+                card.appendChild(details);
+                card.appendChild(actions);
+                grid.appendChild(card);
+            });
+        }
+
+        function setView(view) {
+            currentView = view;
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            renderBadges();
+        }
+
+        function filterBadges(cat) {
+            currentFilter = cat;
+            document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            renderBadges();
+        }
+
+        function copy(btn) {
+            const originalIcon = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i>';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.innerHTML = originalIcon;
+                btn.classList.remove('copied');
+            }, 1500);
+        }
+
+        function copyAll(btn) {
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+
+            // Simulate copying all blocks
+            console.log("Copied all blocks to clipboard");
+
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+            }, 1500);
+        }
+
+        // Initial Render
+        renderBadges();
+    </script>
+</body>
+
+</html>

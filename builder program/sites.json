@@ -1,0 +1,12 @@
+{
+  "elementor_real_estate_directory": {
+    "name": "Elementor Real Estate Directory",
+    "url": "https://wordpress-778228-2649270.cloudwaysapps.com/elementor-real-estate-directory",
+    "rest_base": "https://wordpress-778228-2649270.cloudwaysapps.com/elementor-real-estate-directory/wp-json",
+    "user": "gddev",
+    "auth": {
+      "type": "app_password",
+      "env_var": "WP_APP_PASSWORD__gddev__elementor_real_estate_directory"
+    }
+  }
+}
